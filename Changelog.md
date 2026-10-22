@@ -42,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Framework tag selection: lists all tags via `git ls-remote --tags`, user selects tag or HEAD. Completed on 2026-09-22
 - Component tag selection: same tag listing and selection for `--comp` repos. Completed on 2026-09-22
 - Atomic module tag checkout: clones full repo then checks out specified tag version. Completed on 2026-09-22
+- Shell wrappers driven by `.env` so versions are never hard-coded: `build.sh` (x64), `build-arm.sh` (ARM64), `build-test.sh`, `build-arm-test.sh`, `run.sh`, `stop.sh`. Completed on 2026-09-18
+- `monitor.sh` — container status, logs, health/resource usage, and restart (`{status|logs|health|restart}`). Completed on 2026-09-18
+- `docker-compose-test.yml` + `*-test.sh` build scripts — separate test instance on ports 9800/9820-9821, `restart: "no"`, so test builds do not disturb the deploy container. Completed on 2026-09-18
 
 ### Changed
 
@@ -79,6 +82,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `coresetting.toml` dot prefix removed (was `.coresetting.toml`, now `coresetting.toml`). Completed on 2026-09-23
 - `--framework` default: hardcoded to `oricommjs_v2`, no tag selection prompt — clones HEAD directly. Completed on 2026-09-24
 - New `--proc=recheck` mode: scans existing project for broken symlinks and reconnects them, auto-installs if `node_modules` missing. Completed on 2026-09-24
+
+### Security
+
+- Node.js upgraded `24.21.0` → `24.22.1` to fix **CVE-2026-111497** (Brotli decoder out-of-bounds write permitting remote code execution, HIGH). The decoder is reached automatically whenever a Brotli-compressed response is decompressed, so any container running the old runtime was exposed to remote code execution. Completed on 2026-10-22
+- Kimi Code CLI telemetry disabled in `docker-compose.yml` (`KIMI_DISABLE_TELEMETRY=1`) so the agent no longer sends data outside the container. Completed on 2026-10-22
+- Runtime upgrades on the same security release: Bun.js `1.4.2` → `1.4.3`, Kimi Code CLI `2.0.2` → `2.3.0`. Completed on 2026-10-22
 
 ## [1.0.1] - 2025-10-03
 

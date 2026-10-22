@@ -15,6 +15,8 @@ services:
       - USER_PASSWORD=test1234 #optional and can change
       - USER_NAME=test #optional and can change
       - LOG_STDOUT= #optional
+      # Close Kimi CLI remotely send out data
+      - KIMI_DISABLE_TELEMETRY=1
     # volumes:
     #   - home_data:/home ### Cannot apply in synology
     #   - /test/share:/opt/share
