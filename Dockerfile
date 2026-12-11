@@ -169,6 +169,13 @@ RUN \
     /var/tmp/* \
     /var/log/*
 
+# Install uv (fast Python package manager)
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    mv /root/.local/bin/uv /usr/local/bin/uv && \
+    mv /root/.local/bin/uvx /usr/local/bin/uvx && \
+    chmod +x /usr/local/bin/uv /usr/local/bin/uvx && \
+    rm -rf /root/.local
+
 # Get nodejs version from argument
 ARG NODE_VERSION
 RUN echo "Nodejs version is $NODE_VERSION"
