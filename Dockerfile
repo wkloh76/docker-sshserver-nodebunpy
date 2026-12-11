@@ -282,10 +282,13 @@ RUN curl -fsSL https://code.kimi.com/kimi-code/install.sh | KIMI_VERSION=$KIMICO
   && which kimi \
   && kimi --version
 
-# Helper binary from Gitea package registry
+# Helper binary from Gitea package registry (URL via build arg, credentials via build secret)
+ARG HELPER_BASE_URL
 ARG HELPER_VERSION
-ENV HELPER_BASE_URL="http://vsrnd.synology.me:3000/api/packages/2rd_system_agent/generic/helper_oricommjs"
-RUN curl -fsSL "${HELPER_BASE_URL}/${HELPER_VERSION}/helper" -o /usr/local/bin/helper \
+RUN --mount=type=secret,id=gitea_cred \
+  curl -fsSL -u "$(cat /run/secrets/gitea_cred)" \
+    "${HELPER_BASE_URL}/${HELPER_VERSION}/helper_oricommjs-linux-x64" \
+    -o /usr/local/bin/helper \
   && chmod +x /usr/local/bin/helper \
   && which helper
 
