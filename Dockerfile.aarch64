@@ -282,6 +282,11 @@ RUN curl -fsSL https://code.kimi.com/kimi-code/install.sh | KIMI_VERSION=$KIMICO
   && which kimi \
   && kimi --version
 
+# pnpm installation
+RUN npm install -g pnpm \
+  && which pnpm \
+  && pnpm --version
+
 # Helper binary from Gitea package registry (URL via build arg, credentials via build secret)
 ARG HELPER_BASE_URL
 ARG HELPER_VERSION

@@ -259,6 +259,7 @@ helper --proc=devsetup --project=myapp --comp=oqc --engine=webnodehonojs --crede
 Container (Ubuntu 24.04 + s6-overlay):
 ├── Node.js v24.24.0
 ├── Bun.js v1.4.5
+├── pnpm
 ├── Kimi Code CLI v2.9.1
 ├── Python3 + pip + venv + uv
 ├── OpenSSH Server (port 2222)

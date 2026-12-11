@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Added `pnpm` to container — installed globally via `npm install -g pnpm` (latest version at build time). Completed on 2026-12-11
 - Added `uv` (fast Python package manager) to container — installed via standalone installer, replaces pip/pip-tools/pipx/poetry/pyenv/virtualenv with 10-100x faster performance. Completed on 2026-12-11
 - Helper binary now downloaded from Gitea package registry (`http://vsrnd.synology.me:3000/api/packages/2rd_system_agent/generic/helper_oricommjs`) instead of compiled from `install_module.js` at image build time. New `ARG3` / `HELPER_VERSION` variable in `.env` controls which version is fetched. Completed on 2026-12-11
 - Build scripts (`build.sh`, `build-arm.sh`, `build-test.sh`, `build-arm-test.sh`) now pass `--build-arg HELPER_VERSION` to Docker. Completed on 2026-12-11
