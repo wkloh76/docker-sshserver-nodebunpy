@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.2] - 2026-09-22
 
+### Changed
+
+- Helper binary now downloaded from Gitea package registry (`http://vsrnd.synology.me:3000/api/packages/2rd_system_agent/generic/helper_oricommjs`) instead of compiled from `install_module.js` at image build time. New `ARG3` / `HELPER_VERSION` variable in `.env` controls which version is fetched. Completed on 2026-12-11
+- Build scripts (`build.sh`, `build-arm.sh`, `build-test.sh`, `build-arm-test.sh`) now pass `--build-arg HELPER_VERSION` to Docker. Completed on 2026-12-11
+- Dockerfiles no longer copy `install_module.js` into the image — only `genconf.js` is compiled at build time. Completed on 2026-12-11
+- Removed `scripts/install_module.js` from this repository — helper source is maintained separately and published to Gitea as pre-built binary. Completed on 2026-12-11
+
 ### Fixed
 
 - `helper --proc=install` symlink creation fails with "Permission denied" when project directory is owned by a different user — now attempts `chown` and retries `ln` on failure. Completed on 2026-09-24
@@ -48,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Runtime versions aligned with the development machine: Node.js `24.22.1` → `24.24.0`, Bun.js `1.4.3` → `1.4.5`, Kimi Code CLI `2.3.0` → `2.9.1`. All three download assets verified reachable before pinning. Completed on 2026-12-11
 - `devsetup` flow restructured: credentials → project dir → framework → engine → component → setup → install. Completed on 2026-09-22
 - Atomic modules copied from framework (not cloned as separate repos) for initial setup. Completed on 2026-09-22
 - `package.json` placeholder replacement: `"name": ""` → component name, `"version": ""` → `unreleased`, `"atom": {"{key}":"{value}"}` → `{}`. Completed on 2026-09-22

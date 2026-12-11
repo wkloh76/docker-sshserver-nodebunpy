@@ -1,9 +1,9 @@
 # Docker Deploy NodeBunPy
 
 ![Static Badge](https://img.shields.io/badge/License-Mulan_PSL_v2-_)
-![Static Badge](https://img.shields.io/badge/NodeJS-V24.22.1-_)
-![Static Badge](https://img.shields.io/badge/BunJS-V1.4.3-_)
-![Static Badge](https://img.shields.io/badge/Kimi_Code_CLI-V2.3.0-_)
+![Static Badge](https://img.shields.io/badge/NodeJS-V24.24.0-_)
+![Static Badge](https://img.shields.io/badge/BunJS-V1.4.5-_)
+![Static Badge](https://img.shields.io/badge/Kimi_Code_CLI-V2.9.1-_)
 ![Static Badge](https://img.shields.io/badge/Python3-Latest-__?style=flat)
 ![Static Badge](https://img.shields.io/badge/OS-Ubuntu_24.04-_?style=flat)
 
@@ -49,11 +49,9 @@ docker-sshserver-nodebunpy/
 ├── sources.list            ← apt sources (x64)
 ├── sources.list.arm        ← apt sources (arm64)
 ├── scripts/
-│   ├── install_module.js   ← Helper script source (compiled to /usr/local/bin/helper)
-│   ├── genconf.js          ← Encrypts $USER_PASSWORD into conf.toml (one-shot, removed after first run)
+│   ├── genconf.js          ← Encrypts $USER_PASSWORD into conf.toml (one-shot, compiled at image build)
 │   └── lsiown              ← Permission fixer
 ├── root/                   ← Container root files (s6-overlay services)
-├── devsetup-comp-prompt.md ← devsetup spec: how --comp new/existing modes were designed
 └── README.md
 ```
 
@@ -65,14 +63,15 @@ Every build script reads versions from `.env`, so nothing is hard-coded. Create 
 cp .env.example .env
 ```
 
-Then edit the four variables:
+Then edit the five variables:
 
 | Variable | Meaning | Example |
 |----------|---------|---------|
 | `IMG` | Image registry / repository name | `vsrnd.synology.me:3000/docker_images/noble-nodebunpy-sshserver` |
-| `TAG` | Node.js version | `24.22.1` |
-| `ARG1` | Bun.js version | `1.4.3` |
-| `ARG2` | Kimi Code CLI version | `2.3.0` |
+| `TAG` | Node.js version | `24.24.0` |
+| `ARG1` | Bun.js version | `1.4.5` |
+| `ARG2` | Kimi Code CLI version | `2.9.1` |
+| `ARG3` | Helper binary version (Gitea package registry) | `1.0.0` |
 
 The image tag is built as `${IMG}:${TAG}-${ARG1}`, so `build.sh` needs no editing — change `.env` and rebuild.
 
@@ -129,9 +128,9 @@ docker buildx build \
 | Helper help | `helper --help` |
 | Encrypted password | `cat ~/conf.toml` (auto-generated on first boot) |
 
-## Helper (`install_module.js`)
+## Helper
 
-Compiled into `/usr/local/bin/helper` inside the container. Four operation modes:
+Downloaded from Gitea package registry at image build time. Four operation modes:
 
 ### `kill` — Free a port
 
@@ -258,12 +257,12 @@ helper --proc=devsetup --project=myapp --comp=oqc --engine=webnodehonojs --crede
 
 ```
 Container (Ubuntu 24.04 + s6-overlay):
-├── Node.js v24.22.1        ← security release, fixes CVE-2026-111497
-├── Bun.js v1.4.3
-├── Kimi Code CLI v2.3.0
+├── Node.js v24.24.0
+├── Bun.js v1.4.5
+├── Kimi Code CLI v2.9.1
 ├── Python3 + pip + venv
 ├── OpenSSH Server (port 2222)
-├── helper                  ← Compiled install_module.js
+├── helper                  ← Downloaded from Gitea package registry
 ├── /opt/share              ← Working directory (mapped from host)
 ├── /config                 ← SSH config
 ├── /app                    ← Application directory
@@ -299,12 +298,12 @@ remote code execution. A malicious or specially crafted Brotli-compressed respon
 used by this image.
 
 **Fixed in:** Node.js **v24.22.1** (also v26.12.1 and v22.23.4), released 21 October 2026.
-`.env.example` now pins `TAG=24.22.1`; the running image must be rebuilt to pick up the patched runtime.
+`.env.example` now pins `TAG=24.24.0`, which is above the fixed release; rebuild the image to pick up the patched runtime.
 
 Rebuild the image to pick up the patched runtime:
 
 ```bash
-cp .env.example .env    # TAG must be 24.22.1
+cp .env.example .env    # TAG must be >= 24.22.1
 ./build.sh
 docker compose up -d ssh_nodebunpy_deploy
 ```

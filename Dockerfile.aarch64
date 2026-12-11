@@ -275,14 +275,21 @@ RUN curl -fsSL https://code.kimi.com/kimi-code/install.sh | KIMI_VERSION=$KIMICO
   && which kimi \
   && kimi --version
 
-COPY scripts/ /scripts
+# Helper binary from Gitea package registry
+ARG HELPER_VERSION
+ENV HELPER_BASE_URL="http://vsrnd.synology.me:3000/api/packages/2rd_system_agent/generic/helper_oricommjs"
+RUN curl -fsSL "${HELPER_BASE_URL}/${HELPER_VERSION}/helper" -o /usr/local/bin/helper \
+  && chmod +x /usr/local/bin/helper \
+  && which helper
+
+COPY scripts/genconf.js /scripts/genconf.js
 
 RUN \
   echo "**** setup openssh environment ****" && \
   sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/g' /etc/ssh/sshd_config && \
   usermod --shell /bin/bash sshadmin && \
-  bun build /scripts/install_module.js --compile --outfile /usr/local/bin/helper && \
-  chmod +x /usr/local/bin/helper && \
+  bun build /scripts/genconf.js --compile --outfile /usr/local/bin/genconf && \
+  chmod +x /usr/local/bin/genconf && \
   rm -rf \
     /tmp/* \
     $HOME/.cache \
